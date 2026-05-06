@@ -1,0 +1,62 @@
+server:
+  port: 8089
+
+spring:
+  application:
+    name: demo
+
+  datasource:
+    url: jdbc:h2:file:./data/chatmemorydb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  ai:
+    model:
+      chat: ollama
+      embedding: ollama
+
+    ollama:
+      base-url: http://localhost:11434
+      init:
+        pull-model-strategy: never
+      chat:
+        options:
+          model: qwen3:1.7b
+          temperature: 0.8
+      embedding:
+        options:
+          model: mxbai-embed-large
+
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
+            schema: classpath:/schema/schema-h2db.sql
+
+    vectorstore:
+      qdrant:
+        host: localhost
+        port: 6334
+        collection-name: vector_store
+        use-tls: false
+        initialize-schema: true
+
+  docker:
+    compose:
+      stop:
+        command: down
+
+logging:
+  level:
+    root: INFO
+    org.springframework.ai: DEBUG
+    org.springframework.ai.chat.client.advisor: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
